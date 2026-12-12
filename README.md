@@ -25,7 +25,7 @@
 **UAB** redistributes a *fixed* sampling budget across questions by difficulty. Uniform allocation oversamples easy questions that have already converged, and leaves hard ones with too few samples to reach the correct answer. UAB casts the allocation as a **concave integer program** solved in two phases:
 
 - **Phase 1 — Probe.** `K=2` generations per question and use **vote entropy** of their extracted answers as the difficulty signal. These samples also count toward the final majority vote.
-- **Phase 2 — Allocate.** A **marginal-greedy** algorithm distributes the remaining `(N-K)·M` budget, exactly maximizing a concave coverage surrogate. Questions that already agree have zero marginal gain, so their budget goes to the ones that disagreed.
+- **Phase 2 — Allocate.** A **marginal-greedy** algorithm distributes the remaining `(N-K)·M` budget, exactly maximizing a concave coverage surrogate. Questions that already agree have zero marginal gain, so their budget goes to the ones that disagreed. If every question agrees, the budget is split evenly across all of them.
 
 No auxiliary model, no extra LLM call. The signal uses only the extracted answers.
 

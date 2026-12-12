@@ -20,6 +20,8 @@ def allocate_extra_budget(diff_scores, total_extra_budget, base_n=1, tau=1.0):
     repeatedly awards one sample to the question with the largest marginal coverage
     gain `p (1-p)^(base_n + extra)`. The objective is concave in each question's
     count, so this greedy pass is exactly optimal for the integer program.
+    Ties go to the lowest index. If every gain is zero (all questions agree),
+    the remaining samples are spread evenly across all questions.
 
     Args:
         diff_scores: Difficulty score per question; higher means harder.
@@ -33,8 +35,13 @@ def allocate_extra_budget(diff_scores, total_extra_budget, base_n=1, tau=1.0):
     """
     p = np.exp(-np.asarray(diff_scores, dtype=float) / tau)
     extra = np.zeros(len(p), dtype=int)
-    for _ in range(total_extra_budget):
+    for t in range(total_extra_budget):
         marginal = p * (1 - p) ** (base_n + extra)
+        if marginal.max() <= 0:
+            rest = total_extra_budget - t
+            extra += rest // len(p)
+            extra[:rest % len(p)] += 1
+            break
         extra[np.argmax(marginal)] += 1
     return extra.tolist()
 
